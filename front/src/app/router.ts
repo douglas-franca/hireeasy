@@ -1,17 +1,24 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import AppLayout from '@/app/layouts/App/AppLayout.vue'
+import PublicLayout from '@/app/layouts/Public/PublicLayout.vue'
 import LoginPage from '@/features/auth/pages/LoginPage.vue'
+import ProfilePage from '@/features/auth/pages/ProfilePage.vue'
 import RegisterPage from '@/features/auth/pages/RegisterPage.vue'
 import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage.vue'
 import { useAuthStore } from '@/features/auth/stores/auth'
-import HomePage from '@/features/home/pages/HomePage.vue'
+import JobCreatePage from '@/features/jobs/pages/JobCreatePage.vue'
+import JobDetailPage from '@/features/jobs/pages/JobDetailPage.vue'
+import JobListPage from '@/features/jobs/pages/JobListPage.vue'
 import NotFoundPage from '@/features/not-found/pages/NotFoundPage.vue'
+import PublicJobPage from '@/features/public-jobs/pages/PublicJobPage.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     guestOnly?: boolean
+    isPublic?: boolean
+    navigationRouteName?: string
   }
 }
 
@@ -22,7 +29,29 @@ const router = createRouter({
       path: '/',
       component: AppLayout,
       meta: { requiresAuth: true },
-      children: [{ path: '', name: 'home', component: HomePage }],
+      children: [
+        { path: '', name: 'home', redirect: { name: 'jobs' } },
+        { path: 'jobs', name: 'jobs', component: JobListPage },
+        {
+          path: 'jobs/new',
+          name: 'job-create',
+          component: JobCreatePage,
+          meta: { navigationRouteName: 'jobs' },
+        },
+        {
+          path: 'jobs/:jobId',
+          name: 'job-detail',
+          component: JobDetailPage,
+          meta: { navigationRouteName: 'jobs' },
+        },
+        { path: 'settings/profile', name: 'profile', component: ProfilePage },
+      ],
+    },
+    {
+      path: '/vagas',
+      component: PublicLayout,
+      meta: { isPublic: true },
+      children: [{ path: ':jobId', name: 'public-job', component: PublicJobPage }],
     },
     { path: '/login', name: 'login', component: LoginPage, meta: { guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterPage, meta: { guestOnly: true } },
@@ -32,6 +61,8 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  if (to.meta.isPublic) return true
+
   const authStore = useAuthStore()
   await authStore.initialize()
 

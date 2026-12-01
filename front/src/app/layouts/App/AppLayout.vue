@@ -2,6 +2,7 @@
 import { onMounted, shallowRef } from 'vue'
 
 import AppSidebarContent from '@/app/layouts/App/components/AppSidebarContent.vue'
+import AppSidebarFooter from '@/app/layouts/App/components/AppSidebarFooter.vue'
 import AppSidebarHeader from '@/app/layouts/App/components/AppSidebarHeader.vue'
 import CreateCompanyDrawer from '@/features/company/components/CreateCompanyDrawer.vue'
 import { useCompanyOnboarding } from '@/features/company/composables/useCompanyOnboarding'
@@ -27,6 +28,7 @@ onMounted(async () => {
     <Sidebar collapsible="icon">
       <AppSidebarHeader @create-company="onboarding.openDrawer" />
       <AppSidebarContent />
+      <AppSidebarFooter />
       <SidebarRail />
     </Sidebar>
 

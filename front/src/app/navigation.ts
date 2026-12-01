@@ -1,4 +1,4 @@
-import { HomeIcon, type LucideIcon } from '@lucide/vue'
+import { BriefcaseBusinessIcon, type LucideIcon } from '@lucide/vue'
 
 export interface NavigationRouteItem {
   icon: LucideIcon
@@ -14,6 +14,6 @@ export interface NavigationGroup {
 export const navigationGroups: NavigationGroup[] = [
   {
     labelKey: 'app.menu.groups.main.title',
-    items: [{ icon: HomeIcon, labelKey: 'app.menu.groups.main.home', routeName: 'home' }],
+    items: [{ icon: BriefcaseBusinessIcon, labelKey: 'app.menu.groups.main.jobs', routeName: 'jobs' }],
   },
 ]

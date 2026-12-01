@@ -23,3 +23,7 @@ export interface CurrentUser {
 export interface RegisterUserResponse {
   message: string
 }
+
+export interface UpdateProfilePayload {
+  name: string
+}

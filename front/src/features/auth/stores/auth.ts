@@ -37,7 +37,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       const apiError = toApiError(error)
 
-      if (apiError.status === 404) {
+      if (apiError.status === 401 || apiError.status === 404) {
         user.value = null
         return false
       }

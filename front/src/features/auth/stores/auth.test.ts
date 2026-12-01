@@ -46,4 +46,21 @@ describe('auth store', () => {
     expect(store.user).toBeNull()
     expect(store.isAuthenticated).toBe(false)
   })
+
+  it('treats a 401 current-user response as anonymous without an initialization error', async () => {
+    const response = {
+      status: 401,
+      data: { error: { code: 'UNAUTHENTICATED', message: 'Authentication is required.' } },
+    } as AxiosResponse
+    vi.mocked(authApi.getCurrentUser).mockRejectedValue(
+      new AxiosError('Unauthorized', undefined, undefined, undefined, response),
+    )
+
+    const store = useAuthStore()
+    await store.initialize()
+
+    expect(store.user).toBeNull()
+    expect(store.isAuthenticated).toBe(false)
+    expect(store.initializationError).toBeNull()
+  })
 })
