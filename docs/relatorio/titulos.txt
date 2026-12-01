@@ -1,0 +1,23 @@
+sec-introducao|1 INTRODUÇÃO
+sec-solucoes|2 SOLUÇÕES ATUAIS
+sec-objetivo|3 OBJETIVO
+sec-objetivo-geral|3.1 Objetivo geral
+sec-objetivo-especificos|3.2 Objetivos específicos
+sec-metodologia|4 METODOLOGIA
+sec-desenvolvimento|5 DESENVOLVIMENTO
+sec-arquitetura|5.1 Arquitetura
+sec-vagas|5.2 Vagas e critérios
+sec-candidatura|5.3 Candidatura
+sec-avaliacao|5.4 Avaliação em duas etapas
+sec-assistencia|5.5 Assistência para definir a vaga
+sec-dificuldades|5.6 Dificuldades encontradas
+sec-ia|5.6.1 Comunicação com a IA
+sec-pesos|5.6.2 Pesos de validação
+sec-injecao|5.6.3 Injeção de prompt
+sec-resultados|6 RESULTADOS
+sec-entregas|6.1 Entregas em relação ao escopo
+sec-testes|6.2 Testes automatizados e de integração
+sec-curriculos|6.3 Avaliações com currículos reais
+sec-limitacoes|6.4 Limitações
+sec-conclusao|7 CONCLUSÃO
+sec-referencias|REFERÊNCIAS

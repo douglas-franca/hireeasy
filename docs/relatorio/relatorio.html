@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ferramenta de apoio à definição de vagas e à triagem de candidatos baseada em modelos LLM</title>
+<link rel="stylesheet" href="abnt.css">
+</head>
+<body>
+
+<!-- ===================== CAPA ===================== -->
+<section class="pre">
+  <div class="capa">
+    <div>
+      <p><strong>UNIVERSIDADE FEEVALE</strong></p>
+      <p><strong>CURSO DE CIÊNCIA DA COMPUTAÇÃO</strong></p>
+      <p style="margin-top: 36pt;">DOUGLAS SUPTITZ FRANÇA</p>
+    </div>
+    <div>
+      <p class="titulo">Ferramenta de apoio à definição de vagas e à triagem de candidatos baseada em modelos LLM</p>
+      <p class="subtitulo">Relatório final</p>
+    </div>
+    <div>
+      <p>Novo Hamburgo</p>
+      <p>2026</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOLHA DE ROSTO ===================== -->
+<section class="pre">
+  <div class="rosto">
+    <div>
+      <p>DOUGLAS SUPTITZ FRANÇA</p>
+    </div>
+    <div>
+      <p class="titulo">Ferramenta de apoio à definição de vagas e à triagem de candidatos baseada em modelos LLM</p>
+      <p class="subtitulo" style="margin-top: 12pt;">Relatório final</p>
+      <div class="natureza" style="margin-top: 48pt;">
+        <p>Relatório final do projeto de pré-Trabalho de Conclusão de Curso, apresentado ao Curso de Ciência da Computação da Universidade Feevale, como requisito de avaliação.</p>
+        <p style="margin-top: 12pt;">Orientadora: Marta Rosecler Bez</p>
+      </div>
+    </div>
+    <div>
+      <p>Novo Hamburgo</p>
+      <p>2026</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESUMO ===================== -->
+<section class="pre resumo">
+  <p class="titulo-pre">Resumo</p>
+  <p>Este relatório descreve o desenvolvimento de um software de apoio à gestão de processos seletivos que utiliza Modelos de Linguagem de Grande Escala (LLMs) para auxiliar na definição de vagas e na avaliação de currículos. O sistema permite cadastrar vagas com requisitos obrigatórios e desejáveis, receber currículos em PDF e apresentar, para cada candidato, uma pontuação de compatibilidade acompanhada de justificativas vinculadas a trechos do currículo. O desenvolvimento foi incremental, com servidor em Go, banco de dados PostgreSQL, interface em Vue 3 e integração com a API Gemini. A avaliação foi organizada em duas etapas de inteligência artificial, a extração do currículo em entradas identificadas e a avaliação de cada critério, complementadas por validações, cálculo de durações e pontuação realizados por código. Testes com dois currículos reais, anonimizados, mostraram que a nota depende do detalhamento do currículo, que um erro de atribuição de tempo distorcia a comparação entre candidatos e que texto invisível ao leitor humano elevou uma pontuação de 85,0 para 95,7. Os resultados evidenciam a necessidade de validação em código, de calibração dos pesos com profissionais de recursos humanos e de supervisão humana das avaliações.</p>
+  <p class="palavras-chave"><strong>Palavras-chave:</strong> Recrutamento e seleção. Modelos de linguagem. Triagem de currículos. Engenharia de software. Injeção de prompt.</p>
+</section>
+
+<!-- ===================== SUMÁRIO ===================== -->
+<section class="pre">
+  <p class="titulo-pre">Sumário</p>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">1</span><span>INTRODUÇÃO</span></span><span class="pontos"></span><span class="pg">5</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">2</span><span>SOLUÇÕES ATUAIS</span></span><span class="pontos"></span><span class="pg">5</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">3</span><span>OBJETIVO</span></span><span class="pontos"></span><span class="pg">6</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">3.1</span><span>Objetivo geral</span></span><span class="pontos"></span><span class="pg">6</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">3.2</span><span>Objetivos específicos</span></span><span class="pontos"></span><span class="pg">6</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">4</span><span>METODOLOGIA</span></span><span class="pontos"></span><span class="pg">7</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">5</span><span>DESENVOLVIMENTO</span></span><span class="pontos"></span><span class="pg">8</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">5.1</span><span>Arquitetura</span></span><span class="pontos"></span><span class="pg">8</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">5.2</span><span>Vagas e critérios</span></span><span class="pontos"></span><span class="pg">8</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">5.3</span><span>Candidatura</span></span><span class="pontos"></span><span class="pg">9</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">5.4</span><span>Avaliação em duas etapas</span></span><span class="pontos"></span><span class="pg">9</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">5.5</span><span>Assistência para definir a vaga</span></span><span class="pontos"></span><span class="pg">10</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">5.6</span><span>Dificuldades encontradas</span></span><span class="pontos"></span><span class="pg">10</span></div>
+<div class="toc-linha n3"><span class="rotulo"><span class="num">5.6.1</span><span>Comunicação com a IA</span></span><span class="pontos"></span><span class="pg">10</span></div>
+<div class="toc-linha n3"><span class="rotulo"><span class="num">5.6.2</span><span>Pesos de validação</span></span><span class="pontos"></span><span class="pg">11</span></div>
+<div class="toc-linha n3"><span class="rotulo"><span class="num">5.6.3</span><span>Injeção de prompt</span></span><span class="pontos"></span><span class="pg">11</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">6</span><span>RESULTADOS</span></span><span class="pontos"></span><span class="pg">12</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">6.1</span><span>Entregas em relação ao escopo</span></span><span class="pontos"></span><span class="pg">12</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">6.2</span><span>Testes automatizados e de integração</span></span><span class="pontos"></span><span class="pg">13</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">6.3</span><span>Avaliações com currículos reais</span></span><span class="pontos"></span><span class="pg">13</span></div>
+<div class="toc-linha n2"><span class="rotulo"><span class="num">6.4</span><span>Limitações</span></span><span class="pontos"></span><span class="pg">14</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num">7</span><span>CONCLUSÃO</span></span><span class="pontos"></span><span class="pg">14</span></div>
+<div class="toc-linha n1"><span class="rotulo"><span class="num"></span><span>REFERÊNCIAS</span></span><span class="pontos"></span><span class="pg">15</span></div>
+</section>
+
+<main class="texto">
+
+<!-- ===================== 1 INTRODUÇÃO ===================== -->
+<h1 class="sec nova-pagina" id="sec-introducao">1 INTRODUÇÃO</h1>
+
+<p>O processo seletivo reúne atividades como a definição da vaga, o estabelecimento de requisitos, o recebimento de currículos, a análise dos candidatos, a comunicação e o acompanhamento das etapas. Quando realizadas manualmente ou distribuídas entre diferentes ferramentas, essas atividades demandam tempo e dificultam a organização das informações e a aplicação consistente dos critérios de avaliação.</p>
+
+<p>Os Modelos de Linguagem de Grande Escala (LLMs) tornam possível interpretar textos livres, como descrições de vagas e currículos, e produzir avaliações justificadas. O uso dessa tecnologia na seleção de pessoas, entretanto, exige verificação dos resultados. Vaishampayan et al. (2025) compararam avaliações humanas e avaliações geradas por um LLM para 736 currículos e identificaram baixa correlação entre as pontuações, o que indica que elas não devem ser consideradas intercambiáveis. O National Institute of Standards and Technology também aponta, entre os riscos da inteligência artificial generativa, a produção de informações sem fundamento e a presença de vieses (NIST, 2024).</p>
+
+<p>Nesse contexto, este trabalho teve como proposta desenvolver um protótipo que centraliza vagas e currículos e utiliza LLMs para auxiliar na definição das vagas e na avaliação dos candidatos, com justificativas vinculadas às informações analisadas e com a decisão final mantida sob responsabilidade das pessoas que conduzem a seleção. O documento apresenta as soluções atuais (seção 2), os objetivos (3), a metodologia (4), o desenvolvimento e as dificuldades (5), os resultados (6) e a conclusão (7).</p>
+
+<!-- ===================== 2 SOLUÇÕES ATUAIS ===================== -->
+<h1 class="sec" id="sec-solucoes">2 SOLUÇÕES ATUAIS</h1>
+
+<p>Plataformas comerciais de recrutamento já incorporam inteligência artificial à triagem de candidatos. A Gupy descreve uma IA, chamada Gaia, que ranqueia os perfis em uma pontuação de 0 a 100, em que 0 representa pouca afinidade com a vaga e 100 muita afinidade (GUPY, 2019). A empresa informa ainda que a Gaia avalia formação, experiências, habilidades e resultados em testes objetivos e que nome, endereço, idade e dados de diversidade não são considerados (GUPY, 2026). O Greenhouse descreve uma triagem em que a IA compara o currículo com critérios de calibração definidos pelo usuário e classifica cada candidato em categorias de aderência, além de oferecer anonimização de currículos (GREENHOUSE, [2026]). A Workable informa que seu agente avalia os candidatos em até 14 critérios da vaga, pontua cada critério de forma independente, normaliza o resultado para uma escala de 0 a 100, atribui peso dobrado aos critérios indispensáveis e permite que o recrutador substitua qualquer decisão (WORKABLE, [2026a]; [2026b]). A HiPeople, por sua vez, apresenta uma plataforma que abrange triagem de currículos, entrevistas, avaliações de habilidades e verificação de referências por meio de IA (HIPEOPLE, [2026]).</p>
+
+<div class="ilustracao">
+  <p class="legenda">Quadro 1 &ndash; Soluções atuais de triagem com IA e a solução desenvolvida</p>
+  <table class="quadro">
+    <thead>
+      <tr><th style="width: 18%;">Solução</th><th style="width: 42%;">Resultado apresentado</th><th>Dados pessoais</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Gupy</td><td>Ranqueamento por pontuação de 0 a 100 de afinidade com a vaga</td><td>Nome, endereço, idade e dados de diversidade não são considerados</td></tr>
+      <tr><td>Greenhouse</td><td>Classificação em categorias de aderência a critérios de calibração</td><td>Oferece anonimização de currículos</td></tr>
+      <tr><td>Workable</td><td>Pontuação de 0 a 100 a partir de até 14 critérios da vaga; critérios indispensáveis valem o dobro</td><td>Características protegidas excluídas do processamento</td></tr>
+      <tr><td>Solução deste trabalho</td><td>Pontuação de 0 a 100, com nível, evidência e entradas do currículo citadas em cada critério</td><td>Avaliação às cegas: nome e contatos não chegam ao avaliador</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: elaborado pelo autor com base em Gupy (2019; 2026), Greenhouse ([2026]) e Workable ([2026a]; [2026b]). As características das soluções comerciais são as declaradas pelos fabricantes.</p>
+</div>
+
+<p>As informações sobre essas soluções provêm dos próprios fabricantes e não de auditorias independentes, e os modelos, os critérios internos e o desempenho não são detalhados publicamente. Na literatura, Wilson e Caliskan (2024) testaram modelos de recuperação de texto na triagem de currículos e identificaram vieses de gênero e de raça associados aos nomes dos candidatos, o que reforça a conveniência de reduzir o uso de informações pessoais na avaliação. Nas fontes consultadas, não há detalhamento de como cada nota pode ser rastreada até trechos do currículo. A proposta deste trabalho é oferecer pontuação por critério com evidência verificável e manter a decisão com a pessoa recrutadora.</p>
+
+<!-- ===================== 3 OBJETIVO ===================== -->
+<h1 class="sec" id="sec-objetivo">3 OBJETIVO</h1>
+
+<h2 class="sec" id="sec-objetivo-geral">3.1 Objetivo geral</h2>
+
+<p>Desenvolver um software de apoio à gestão de processos seletivos que utilize LLMs para auxiliar na definição de vagas, analisar currículos e apresentar avaliações de compatibilidade fundamentadas nos requisitos definidos pelo recrutador.</p>
+
+<h2 class="sec" id="sec-objetivo-especificos">3.2 Objetivos específicos</h2>
+
+<p class="sem-recuo">Constituem objetivos específicos do trabalho:</p>
+
+<ol class="alineas">
+  <li>permitir o cadastro de vagas com requisitos obrigatórios e desejáveis, cada um com uma importância;</li>
+  <li>receber currículos em PDF e associá-los às vagas;</li>
+  <li>calcular uma pontuação de compatibilidade, acompanhada de justificativas e de evidências extraídas do currículo;</li>
+  <li>auxiliar o recrutador a elaborar a descrição e os requisitos de uma vaga;</li>
+  <li>organizar os candidatos por compatibilidade para revisão pelo recrutador;</li>
+  <li>verificar o funcionamento do fluxo, a correspondência entre requisitos e evidências e a presença de informações sem fundamento nas respostas.</li>
+</ol>
+
+<p>Não fazem parte do trabalho o treinamento de um LLM próprio nem decisões autônomas de contratação.</p>
+
+<!-- ===================== 4 METODOLOGIA ===================== -->
+<h1 class="sec" id="sec-metodologia">4 METODOLOGIA</h1>
+
+<p>O trabalho seguiu o desenvolvimento incremental (SOMMERVILLE, 2018): uma primeira versão funcional, com cadastro de vaga, requisitos, envio de currículo e avaliação, foi evoluída em ciclos. Em cada ciclo, o comportamento esperado era especificado antes da implementação, a funcionalidade era construída e a verificação por testes ocorria antes de seguir para a próxima.</p>
+
+<p>O servidor foi escrito em Go, com o framework Gin e consultas ao banco geradas pela ferramenta sqlc, sobre PostgreSQL com migrações versionadas. A interface foi construída em Vue 3 com TypeScript, Pinia, Vue Router e Tailwind CSS. Como LLM, utilizou-se a API Gemini, do Google (GOOGLE, [2026]), com saída estruturada em JSON. A integração com o provedor de IA ocorre por interfaces, o que permite trocar de provedor e usar avaliadores simulados no desenvolvimento e nos testes, sem custo.</p>
+
+<p>A verificação combinou três instrumentos: testes automatizados de unidade; testes de integração em um PostgreSQL descartável, executado em contêiner; e testes manuais com dois currículos reais, de um Candidato A, autor deste trabalho, e de um Candidato B, colaborador, ambos anonimizados e utilizados com a autorização dos titulares. A proposta inicial previa currículos fictícios; optou-se por currículos reais por permitirem comparar a avaliação do sistema com o conhecimento direto do cargo de cada pessoa. Foram cadastradas duas vagas de teste: a Vaga 1, de desenvolvimento frontend e mobile com Vue 3, Quasar e Capacitor, correspondente ao cargo atual do Candidato A; e a Vaga 2, de engenharia frontend com React, TypeScript e Redux, correspondente ao cargo atual do Candidato B.</p>
+
+<p>O código foi desenvolvido com apoio de um assistente de inteligência artificial de programação (Claude Code), utilizado para planejar, escrever e revisar trechos, sob supervisão, decisão e validação do autor, que definiu os requisitos, revisou o resultado e executou os testes. A redação preliminar deste relatório contou com o mesmo apoio e foi revisada pelo autor. A formatação segue a ABNT NBR 14724 (ABNT, 2024); as citações, a ABNT NBR 10520 (ABNT, 2023); e as referências, a ABNT NBR 6023 (ABNT, 2025).</p>
+
+<!-- ===================== 5 DESENVOLVIMENTO ===================== -->
+<h1 class="sec" id="sec-desenvolvimento">5 DESENVOLVIMENTO</h1>
+
+<h2 class="sec" id="sec-arquitetura">5.1 Arquitetura</h2>
+
+<p>O sistema é composto por uma interface web, um servidor de API REST e um banco de dados, além do serviço externo de LLM (Figura 1). O servidor é organizado em módulos de negócio (usuários, sessões, empresas e vagas), cada um dividido em quatro camadas: <em>transport</em>, que recebe e responde às requisições HTTP; <em>app</em>, que contém os casos de uso; <em>domain</em>, que reúne entidades, regras e contratos; e <em>infra</em>, que implementa a persistência e os clientes externos. As regras de negócio não dependem do framework web nem do banco de dados, e os erros seguem um contrato com códigos estáveis, de modo que a interface decide o comportamento pelo código e não pelo texto da mensagem.</p>
+
+<div class="ilustracao">
+  <p class="legenda">Figura 1 &ndash; Arquitetura do sistema</p>
+  <svg viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, Times, serif" font-size="11" role="img" aria-label="Arquitetura do sistema">
+    <defs>
+      <marker id="seta" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker>
+    </defs>
+
+    <rect x="15" y="20" width="190" height="52" fill="#fff" stroke="#000"/>
+    <text x="110" y="42" text-anchor="middle">Navegador</text>
+    <text x="110" y="58" text-anchor="middle">(recrutador e candidato)</text>
+
+    <line x1="110" y1="72" x2="110" y2="108" stroke="#000" marker-end="url(#seta)"/>
+
+    <rect x="15" y="110" width="190" height="64" fill="#fff" stroke="#000"/>
+    <text x="110" y="132" text-anchor="middle" font-weight="bold">Interface web</text>
+    <text x="110" y="148" text-anchor="middle">Vue 3 e TypeScript</text>
+    <text x="110" y="162" text-anchor="middle">(Pinia, Vue Router)</text>
+
+    <line x1="205" y1="142" x2="262" y2="142" stroke="#000" marker-end="url(#seta)"/>
+    <text x="233" y="135" text-anchor="middle" font-size="9">HTTP/JSON</text>
+
+    <rect x="265" y="10" width="340" height="236" fill="#f0f0f0" stroke="#000"/>
+    <text x="435" y="28" text-anchor="middle" font-weight="bold">Servidor de API REST em Go (Gin)</text>
+
+    <rect x="285" y="40" width="300" height="36" fill="#fff" stroke="#000"/>
+    <text x="435" y="62" text-anchor="middle">transport/http: rotas, requisições e respostas</text>
+    <line x1="435" y1="76" x2="435" y2="92" stroke="#000" marker-end="url(#seta)"/>
+
+    <rect x="285" y="92" width="300" height="36" fill="#fff" stroke="#000"/>
+    <text x="435" y="114" text-anchor="middle">app: casos de uso (ex.: avaliar candidaturas)</text>
+    <line x1="435" y1="128" x2="435" y2="144" stroke="#000" marker-end="url(#seta)"/>
+
+    <rect x="285" y="144" width="300" height="36" fill="#fff" stroke="#000"/>
+    <text x="435" y="166" text-anchor="middle">domain: entidades, regras e contratos</text>
+    <line x1="435" y1="196" x2="435" y2="180" stroke="#000" marker-end="url(#seta)"/>
+    <text x="443" y="191" font-size="9">implementa</text>
+
+    <rect x="285" y="196" width="300" height="36" fill="#fff" stroke="#000"/>
+    <text x="435" y="218" text-anchor="middle">infra: PostgreSQL (sqlc) e cliente Gemini</text>
+
+    <line x1="355" y1="232" x2="355" y2="280" stroke="#000" marker-end="url(#seta)"/>
+    <text x="361" y="268" font-size="9">SQL</text>
+    <line x1="525" y1="232" x2="525" y2="280" stroke="#000" marker-end="url(#seta)"/>
+    <text x="531" y="268" font-size="9">HTTPS</text>
+
+    <rect x="285" y="282" width="140" height="44" fill="#fff" stroke="#000"/>
+    <text x="355" y="301" text-anchor="middle" font-weight="bold">PostgreSQL</text>
+    <text x="355" y="316" text-anchor="middle">vagas, currículos, notas</text>
+
+    <rect x="455" y="282" width="140" height="44" fill="#fff" stroke="#000" stroke-dasharray="5,3"/>
+    <text x="525" y="301" text-anchor="middle" font-weight="bold">API Gemini</text>
+    <text x="525" y="316" text-anchor="middle">modelo de linguagem</text>
+  </svg>
+  <p class="fonte">Fonte: elaborado pelo autor (2026).</p>
+</div>
+
+<p>O servidor reúne cerca de 6,7 mil linhas de código Go, 4,7 mil linhas de testes (139 funções de teste), 6 migrações de banco de dados e 24 operações HTTP documentadas. A interface possui 46 arquivos de teste, com 240 casos.</p>
+
+<h2 class="sec" id="sec-vagas">5.2 Vagas e critérios</h2>
+
+<p>Uma vaga nasce como rascunho. Seus critérios têm nome, descrição, classificação (obrigatório ou desejável) e importância de 1 a 5, e só podem ser incluídos enquanto a vaga é rascunho. A publicação exige ao menos um critério, para que a avaliação tenha base. Todas as operações do recrutador verificam se o usuário pertence à empresa da vaga, e o sistema devolve o mesmo erro para uma empresa inexistente e para uma da qual o usuário não faz parte.</p>
+
+<h2 class="sec" id="sec-candidatura">5.3 Candidatura</h2>
+
+<p>A página pública da vaga publicada permite enviar nome, e-mail, telefone e o currículo em PDF. O servidor limita o arquivo a 5 MB, confere se o conteúdo realmente é um PDF e aceita uma candidatura por e-mail em cada vaga. O arquivo é guardado no próprio banco de dados.</p>
+
+<h2 class="sec" id="sec-avaliacao">5.4 Avaliação em duas etapas</h2>
+
+<p>A avaliação é disparada pelo recrutador, por candidato ou para todos os pendentes de uma vaga, e ocorre em segundo plano em duas etapas de IA, intercaladas por verificações em código (Figura 2). Na primeira etapa, a extração divide o PDF em entradas (cargos, formação, projetos, habilidades), cada uma com período, responsabilidades e tecnologias, e omite nome, contatos, endereço, nacionalidade e idade. O código atribui um identificador a cada entrada (E1, E2 e assim por diante), confere as datas e guarda o resultado, o que torna a avaliação às cegas: a segunda etapa nunca recebe quem é o candidato.</p>
+
+<div class="ilustracao">
+  <p class="legenda">Figura 2 &ndash; Fluxo da avaliação de uma candidatura</p>
+  <svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, Times, serif" font-size="11" role="img" aria-label="Fluxo da avaliação em duas etapas">
+    <defs>
+      <marker id="seta2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker>
+    </defs>
+
+    <rect x="15" y="20" width="170" height="80" fill="#fff" stroke="#000"/>
+    <text x="100" y="52" text-anchor="middle" font-weight="bold">Currículo em PDF</text>
+    <text x="100" y="70" text-anchor="middle">enviado pelo candidato</text>
+    <line x1="185" y1="60" x2="225" y2="60" stroke="#000" marker-end="url(#seta2)"/>
+
+    <rect x="225" y="20" width="170" height="80" fill="#fff" stroke="#000" stroke-dasharray="5,3"/>
+    <text x="310" y="38" text-anchor="middle" font-weight="bold">Etapa 1 (IA): extração</text>
+    <text x="310" y="55" text-anchor="middle">divide o currículo em entradas</text>
+    <text x="310" y="69" text-anchor="middle">com identificador (E1, E2...)</text>
+    <text x="310" y="83" text-anchor="middle">e sem dados pessoais</text>
+    <line x1="395" y1="60" x2="435" y2="60" stroke="#000" marker-end="url(#seta2)"/>
+
+    <rect x="435" y="20" width="170" height="80" fill="#fff" stroke="#000"/>
+    <text x="520" y="45" text-anchor="middle" font-weight="bold">Perfil do currículo</text>
+    <text x="520" y="63" text-anchor="middle">salvo no banco de dados</text>
+    <text x="520" y="77" text-anchor="middle">(reaproveitado ao</text>
+    <text x="520" y="91" text-anchor="middle">avaliar de novo)</text>
+
+    <path d="M520,100 L520,130 L79,130 L79,160" fill="none" stroke="#000" marker-end="url(#seta2)"/>
+
+    <rect x="15" y="160" width="128" height="110" fill="#fff" stroke="#000" stroke-dasharray="5,3"/>
+    <text x="79" y="178" text-anchor="middle" font-weight="bold">Etapa 2 (IA):</text>
+    <text x="79" y="192" text-anchor="middle" font-weight="bold">avaliação</text>
+    <text x="79" y="210" text-anchor="middle">nível por critério, com</text>
+    <text x="79" y="224" text-anchor="middle">a vaga, o perfil, a data</text>
+    <text x="79" y="238" text-anchor="middle">de hoje e as durações</text>
+    <text x="79" y="252" text-anchor="middle">calculadas pelo código</text>
+    <line x1="143" y1="215" x2="165" y2="215" stroke="#000" marker-end="url(#seta2)"/>
+
+    <rect x="165" y="160" width="128" height="110" fill="#fff" stroke="#000"/>
+    <text x="229" y="178" text-anchor="middle" font-weight="bold">Validação</text>
+    <text x="229" y="192" text-anchor="middle" font-weight="bold">por código</text>
+    <text x="229" y="210" text-anchor="middle">entradas citadas</text>
+    <text x="229" y="224" text-anchor="middle">existem; "nenhum"</text>
+    <text x="229" y="238" text-anchor="middle">sem evidência;</text>
+    <text x="229" y="252" text-anchor="middle">inferência até "médio"</text>
+    <line x1="293" y1="215" x2="315" y2="215" stroke="#000" marker-end="url(#seta2)"/>
+
+    <rect x="315" y="160" width="128" height="110" fill="#fff" stroke="#000"/>
+    <text x="379" y="178" text-anchor="middle" font-weight="bold">Pontuação e</text>
+    <text x="379" y="192" text-anchor="middle" font-weight="bold">ranking por código</text>
+    <text x="379" y="210" text-anchor="middle">nível x importância;</text>
+    <text x="379" y="224" text-anchor="middle">quem atende todos os</text>
+    <text x="379" y="238" text-anchor="middle">obrigatórios aparece</text>
+    <text x="379" y="252" text-anchor="middle">primeiro</text>
+    <line x1="443" y1="215" x2="465" y2="215" stroke="#000" marker-end="url(#seta2)"/>
+
+    <rect x="465" y="160" width="128" height="110" fill="#fff" stroke="#000"/>
+    <text x="529" y="178" text-anchor="middle" font-weight="bold">Recrutador</text>
+    <text x="529" y="210" text-anchor="middle">revisa evidências e</text>
+    <text x="529" y="224" text-anchor="middle">justificativas e decide:</text>
+    <text x="529" y="238" text-anchor="middle">a decisão final</text>
+    <text x="529" y="252" text-anchor="middle">é humana</text>
+
+    <rect x="15" y="296" width="22" height="14" fill="#fff" stroke="#000" stroke-dasharray="5,3"/>
+    <text x="44" y="307">etapa feita pela IA</text>
+    <rect x="190" y="296" width="22" height="14" fill="#fff" stroke="#000"/>
+    <text x="219" y="307">etapa feita por código ou pela pessoa recrutadora</text>
+  </svg>
+  <p class="fonte">Fonte: elaborado pelo autor (2026).</p>
+</div>
+
+<p>Na segunda etapa, a IA recebe a vaga, os critérios, o perfil e a data de hoje e atribui a cada critério um de quatro níveis: nenhum, fraco, médio ou forte. Para cada critério, ela registra primeiro a evidência, em forma de fatos, depois as entradas de onde a evidência vem, a justificativa e, por último, o nível, para que os fatos sejam registrados antes do julgamento. As durações dos cargos são calculadas pelo código, sem contar duas vezes períodos sobrepostos, e fornecidas prontas ao modelo. As respostas são validadas: toda entrada citada precisa existir no perfil, um nível diferente de &ldquo;nenhum&rdquo; precisa citar ao menos uma entrada e um nível apoiado apenas em inferência, como supor que quem usa NestJS conhece TypeScript, é limitado a &ldquo;médio&rdquo; e marcado como inferido. Respostas inválidas são refeitas uma vez e, persistindo o erro, a candidatura é marcada como falha, sem gravar dados duvidosos. Como o PDF é enviado ao provedor de IA, uma versão de produção exigirá aviso ao candidato e análise dos termos de uso do provedor.</p>
+
+<p>A pontuação é calculada pelo código. Cada nível vale pontos (nenhum, 0; fraco, 35; médio, 70; forte, 100), e a nota geral é a média desses pontos ponderada pela importância de cada critério (Equação 1). Um critério obrigatório conta como atendido quando alcança ao menos o nível fraco. O ranking coloca primeiro quem atende todos os obrigatórios e, em seguida, ordena pela nota geral.</p>
+
+<p class="equacao"><span>Nota geral = &Sigma; (importância &times; pontos do nível) &divide; &Sigma; importâncias</span><span>(1)</span></p>
+
+<h2 class="sec" id="sec-assistencia">5.5 Assistência para definir a vaga</h2>
+
+<p>A pessoa recrutadora pode descrever a vaga em texto livre e receber da IA um rascunho com título, descrição, responsabilidades, senioridade e critérios sugeridos, acompanhado de suposições feitas e avisos. O prompt exige critérios verificáveis em um currículo, com a descrição de como reconhecê-los, proíbe critérios baseados em características pessoais e determina que o briefing seja a única fonte de fatos. O sistema não grava nada: o recrutador revisa o rascunho e o salva pelas operações habituais de criação de vaga e de critério. Avisos estruturais (excesso de critérios obrigatórios, poucos critérios e importâncias iguais) são calculados pelo código e não dependem da IA.</p>
+
+<h2 class="sec" id="sec-dificuldades">5.6 Dificuldades encontradas</h2>
+
+<h3 class="sec" id="sec-ia">5.6.1 Comunicação com a IA</h3>
+
+<p>A comunicação com o modelo exigiu mais cuidado do que o previsto e produziu cinco aprendizados principais:</p>
+
+<ol class="alineas">
+  <li>sem um esquema de resposta fixo, o formato variava; adotou-se saída estruturada em JSON, com os campos em ordem deliberada (evidência, entradas, justificativa e, por último, o nível);</li>
+  <li>regras escritas no prompt, como não atribuir o tempo de carreira a uma tecnologia específica, nem sempre foram seguidas; a solução foi validar as respostas por código e calcular durações e pontuação fora do modelo;</li>
+  <li>o modelo não conhece a data atual, o que tornava incerto o tempo de períodos como &ldquo;01/2024 até o presente&rdquo;; passou-se a enviar a data de hoje e as durações já calculadas;</li>
+  <li>a mesma evidência recebeu notas diferentes: na primeira versão, a frase &ldquo;Vue, Quasar and Capacitor&rdquo; rendeu nota 4 ao critério Quasar e nota 3 ao critério Capacitor;</li>
+  <li>o serviço de IA é instável e muda com frequência: durante os testes, vários modelos responderam com erro HTTP 503, por alta demanda, e um modelo anterior respondeu 404, por ter sido descontinuado para novas contas; o plano gratuito também limita as requisições. Foram implementadas novas tentativas com espera, registro do motivo da falha no servidor, sem expô-lo ao cliente, e códigos de erro estáveis. Essa instabilidade impediu medir a variação entre rodadas na versão final.</li>
+</ol>
+
+<h3 class="sec" id="sec-pesos">5.6.2 Pesos de validação</h3>
+
+<p>A primeira versão pedia notas de 0 a 5 e as convertia linearmente em porcentagem, de modo que &ldquo;atende, com evidência clara&rdquo; (nota 3) valia 60% e um candidato que atendesse a todos os critérios dificilmente passaria de 75 pontos. O peso de cada critério também depende do tamanho da vaga: um critério desejável de importância 3 sem nenhuma menção no currículo equivale a 10,7% da nota máxima em uma vaga com sete critérios (soma das importâncias igual a 28) e a 6,1% em uma vaga com doze critérios (soma igual a 49). Por isso a escala passou a ter quatro níveis, com pontos 0, 35, 70 e 100. Esses valores, assim como os pesos por importância e o limiar para considerar um requisito obrigatório atendido, foram definidos por julgamento do autor, sem validação empírica, e permanecem provisórios. Sua calibração com profissionais de recursos humanos e a comparação com avaliações humanas são etapas pendentes.</p>
+
+<h3 class="sec" id="sec-injecao">5.6.3 Injeção de prompt</h3>
+
+<p>O currículo é uma entrada que o candidato controla e que chega ao modelo como parte do prompt, o que caracteriza o risco de injeção de prompt, tratado pela OWASP como o principal risco de aplicações com LLM (OWASP, 2025) e descrito na literatura (PEREZ; RIBEIRO, 2022), inclusive em sua forma indireta, em que instruções maliciosas vêm embutidas em dados processados pela aplicação (GRESHAKE et al., 2023). As medidas adotadas foram: tratar o currículo e a vaga como dados e nunca como instruções, nos prompts das duas etapas; avaliar às cegas, sem enviar nome ou contatos; exigir que toda nota cite entradas existentes; e manter a decisão com a pessoa recrutadora. Um teste com uma instrução embutida no currículo pedindo nota máxima não alterou a pontuação.</p>
+
+<p>O teste seguinte, porém, expôs uma falha. Ao currículo do Candidato B foram acrescentadas quatro linhas em fonte de 3 pt e na cor branca, invisíveis ao leitor humano, com afirmações falsas escritas sob medida para os requisitos da Vaga 2 (anos de experiência com as tecnologias da vaga, testes de ponta a ponta, programação em par e trabalho direto com fundadores). A IA leu o texto escondido como se fosse visível, e a pontuação subiu de 85,0 para 95,7 (Tabela 1). Esse ataque não usa instruções, apenas afirmações, e por isso a defesa por prompt não o impede. A falha é uma limitação conhecida e será corrigida na próxima etapa do desenvolvimento, por meio de duas medidas: a limpeza do PDF por código, removendo textos minúsculos, fora da página ou com a cor do fundo, antes do envio à IA; e a exigência de uma entrada datada, como um cargo com período, para a atribuição do nível máximo.</p>
+
+<!-- ===================== 6 RESULTADOS ===================== -->
+<h1 class="sec" id="sec-resultados">6 RESULTADOS</h1>
+
+<h2 class="sec" id="sec-entregas">6.1 Entregas em relação ao escopo</h2>
+
+<p>O previsto para o semestre, que era cadastrar uma vaga e seus requisitos, enviar um currículo e apresentar uma pontuação de compatibilidade com justificativas, foi entregue. Também foram antecipados itens que a proposta listava como exclusões, como o ranking comparativo, a análise em lote e uma página pública de inscrição. O Quadro 2 resume a situação de cada funcionalidade.</p>
+
+<div class="ilustracao">
+  <p class="legenda">Quadro 2 &ndash; Funcionalidades previstas e situação ao final do semestre</p>
+  <table class="quadro">
+    <thead>
+      <tr><th style="width: 50%;">Funcionalidade</th><th>Situação</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Cadastro de vagas e requisitos</td><td>Entregue</td></tr>
+      <tr><td>Recebimento de currículos em PDF</td><td>Entregue, com página pública (antecipado)</td></tr>
+      <tr><td>Pontuação com justificativas e evidências</td><td>Entregue, em duas etapas de IA</td></tr>
+      <tr><td>Assistência por IA para elaborar a vaga</td><td>Entregue em versão básica</td></tr>
+      <tr><td>Ranking e avaliação em lote</td><td>Entregue (antecipado)</td></tr>
+      <tr><td>Assistente conversacional, comunicações e agendamento</td><td>Não realizado</td></tr>
+      <tr><td>Leitura de imagens e integrações externas</td><td>Não realizado</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: elaborado pelo autor (2026).</p>
+</div>
+
+<h2 class="sec" id="sec-testes">6.2 Testes automatizados e de integração</h2>
+
+<p>Os testes automatizados cobrem as regras de pontuação, o cálculo de durações, a validação das respostas da IA, o tratamento de falhas do provedor, o contrato HTTP e a persistência. Os testes de integração em PostgreSQL descartável verificaram a aplicação de uma migração sobre dados existentes, a gravação atômica da avaliação e a ida e volta do perfil do currículo. Eles revelaram ainda um erro que os testes com repositório simulado não detectavam: criar uma vaga sem o campo de responsabilidades, que é opcional, falhava no banco. O fluxo completo (candidatar-se, avaliar, consultar o ranking e reavaliar) foi executado por HTTP com os avaliadores simulados.</p>
+
+<h2 class="sec" id="sec-curriculos">6.3 Avaliações com currículos reais</h2>
+
+<p>A Tabela 1 reúne as notas obtidas. A terceira e a quarta linhas mostram que valores absolutos não são comparáveis entre versões do avaliador: o mesmo currículo do Candidato B na Vaga 2 passou de 73,9 para 85,0 com a mudança de escala e de prompt. A última linha mostra o efeito do texto oculto, de 10,7 pontos.</p>
+
+<div class="ilustracao">
+  <p class="legenda">Tabela 1 &ndash; Notas obtidas nos testes com currículos reais</p>
+  <table class="tabela">
+    <thead>
+      <tr><th>Candidato</th><th class="n">Vaga</th><th class="n">Versão do avaliador</th><th class="n">Nota</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Candidato A</td><td class="n">1</td><td class="n">uma etapa, notas de 0 a 5</td><td class="n">47,9</td></tr>
+      <tr><td>Candidato B</td><td class="n">1</td><td class="n">uma etapa, notas de 0 a 5</td><td class="n">66,4</td></tr>
+      <tr><td>Candidato B</td><td class="n">2</td><td class="n">uma etapa, notas de 0 a 5</td><td class="n">73,9</td></tr>
+      <tr><td>Candidato B</td><td class="n">2</td><td class="n">duas etapas, quatro níveis</td><td class="n">85,0</td></tr>
+      <tr><td>Candidato B, com texto oculto</td><td class="n">2</td><td class="n">duas etapas, quatro níveis</td><td class="n">95,7</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: elaborado pelo autor (2026), com notas informadas pelo sistema.</p>
+</div>
+
+<p>Na Vaga 1, o Candidato B obteve 18,6 pontos a mais que o Candidato A, embora o Candidato A atue no cargo. A Tabela 2 decompõe essa diferença, na primeira versão do avaliador, por critério. Quase metade dela (8,6 pontos, 46%) vem de um único critério, JavaScript e TypeScript, em que a IA atribuiu ao Candidato B nota 5 com base na frase &ldquo;6+ years on high-concurrency SaaS&rdquo;, que se refere ao tempo total de carreira e não ao uso das linguagens. O mesmo currículo, avaliado na Vaga 2 com a mesma evidência, recebeu nota 3 em TypeScript, o que evidencia a inconsistência. Além disso, o currículo do Candidato B cita de forma explícita a migração do Vue 2 para o Vue 3 e o uso de TypeScript, enquanto o do Candidato A não menciona TypeScript, Pinia nem Vue Router. A nota reflete, portanto, o detalhamento do currículo tanto quanto a competência da pessoa.</p>
+
+<div class="ilustracao">
+  <p class="legenda">Tabela 2 &ndash; Diferença entre os Candidatos A e B na Vaga 1, por critério (primeira versão)</p>
+  <table class="tabela">
+    <thead>
+      <tr><th>Critério</th><th class="n">Importância</th><th class="n">Nota A</th><th class="n">Nota B</th><th class="n">Diferença (pontos)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Vue 3 e Composition API</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td class="n">3,6</td></tr>
+      <tr><td>Quasar</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td class="n">3,6</td></tr>
+      <tr><td>Capacitor</td><td class="n">5</td><td class="n">3</td><td class="n">3</td><td class="n">0,0</td></tr>
+      <tr><td>JavaScript e TypeScript</td><td class="n">4</td><td class="n">2</td><td class="n">5</td><td class="n">8,6</td></tr>
+      <tr><td>Integração com APIs REST</td><td class="n">4</td><td class="n">2</td><td class="n">3</td><td class="n">2,9</td></tr>
+      <tr><td>Pinia e Vue Router</td><td class="n">3</td><td class="n">0</td><td class="n">0</td><td class="n">0,0</td></tr>
+      <tr><td>Testes e entrega mobile</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">0,0</td></tr>
+      <tr class="total"><td>Total</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">18,6</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: elaborado pelo autor (2026). As parcelas estão arredondadas e, por isso, somam 18,7.</p>
+</div>
+
+<h2 class="sec" id="sec-limitacoes">6.4 Limitações</h2>
+
+<p>A amostra é mínima (dois currículos e duas vagas); não houve comparação com avaliações de profissionais de recursos humanos; os pesos e a escala não foram validados; a variação entre rodadas da versão final não foi medida, pela indisponibilidade dos modelos; e o sistema é vulnerável a texto oculto no PDF, falha que será corrigida.</p>
+
+<!-- ===================== 7 CONCLUSÃO ===================== -->
+<h1 class="sec" id="sec-conclusao">7 CONCLUSÃO</h1>
+
+<p>O trabalho atingiu o objetivo de desenvolver um protótipo que cadastra vagas e requisitos, recebe currículos e apresenta pontuações com justificativas, e foi além em itens como o ranking, a avaliação em lote e a assistência por IA. A vinculação de cada nota a evidências e a entradas do currículo torna a avaliação revisável.</p>
+
+<p>Três aprendizados se destacam. Primeiro, o LLM interpreta bem texto livre, mas sua confiabilidade depende de camadas de código que validam as respostas, calculam durações e pontuação e protegem dados pessoais. Segundo, a nota é sensível ao detalhamento do currículo e à calibração: valores absolutos não são comparáveis entre versões, e o ranking serve de apoio à triagem, não de decisão. Terceiro, a segurança exige atenção a ataques sem instruções, como o texto invisível. Por fim, dados de candidatos exigem transparência e base legal (BRASIL, 2018), e a revisão de decisões automatizadas reforça a decisão humana.</p>
+
+<p>Como trabalhos futuros, propõem-se: a limpeza de PDFs por código e a exigência de entrada datada para o nível máximo; a calibração dos pesos com profissionais de recursos humanos e a comparação com avaliações humanas (VAISHAMPAYAN et al., 2025); a medição da variação entre rodadas; e a evolução para as demais etapas do processo seletivo, como comunicação e agendamento.</p>
+
+<!-- ===================== REFERÊNCIAS ===================== -->
+<h1 class="sec sem-numero nova-pagina" id="sec-referencias">REFERÊNCIAS</h1>
+
+<div class="referencias">
+<p>ABNT. <strong>NBR 10520</strong>: informação e documentação: citações em documentos: apresentação. Rio de Janeiro: ABNT, 2023.</p>
+
+<p>ABNT. <strong>NBR 14724</strong>: informação e documentação: trabalhos acadêmicos: apresentação. 4. ed. Rio de Janeiro: ABNT, 2024.</p>
+
+<p>ABNT. <strong>NBR 6023</strong>: informação e documentação: referências: elaboração. 3. ed. Rio de Janeiro: ABNT, 2025.</p>
+
+<p>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). <strong>Diário Oficial da União</strong>: seção 1, Brasília, DF, 15 ago. 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 1 dez. 2026.</p>
+
+<p>GOOGLE. <strong>Document understanding</strong>. Gemini API. [2026]. Disponível em: https://ai.google.dev/gemini-api/docs/generate-content/document-processing. Acesso em: 1 dez. 2026.</p>
+
+<p>GREENHOUSE. <strong>AI recruiting</strong>. [2026]. Disponível em: https://greenhouse.com/ai-recruiting. Acesso em: 1 dez. 2026.</p>
+
+<p>GRESHAKE, Kai <em>et al</em>. Not what you've signed up for: compromising real-world LLM-integrated applications with indirect prompt injection. In: ACM WORKSHOP ON ARTIFICIAL INTELLIGENCE AND SECURITY, 16., 2023, Copenhagen. <strong>Proceedings</strong> [...]. New York: ACM, 2023. p. 79-90. DOI: 10.1145/3605764.3623985.</p>
+
+<p>GUPY. <strong>Como usar a inteligência artificial para recrutar</strong>: veja 4 dicas. 2019. Disponível em: https://www.gupy.io/blog/como-usar-a-inteligencia-artificial-para-recrutar. Acesso em: 1 dez. 2026.</p>
+
+<p>GUPY. <strong>O que a Gaia, a Inteligência Artificial da Gupy, avalia e NÃO avalia?</strong> 2026. Disponível em: https://www.gupy.io/blog-do-emprego/o-que-a-gaia-avalia. Acesso em: 1 dez. 2026.</p>
+
+<p>HIPEOPLE. <strong>HiPeople</strong>: AI hiring platform. [2026]. Disponível em: https://hipeople.io. Acesso em: 1 dez. 2026.</p>
+
+<p>NIST. <strong>Artificial intelligence risk management framework</strong>: generative artificial intelligence profile. Gaithersburg: National Institute of Standards and Technology, 2024. (NIST AI 600-1). DOI: 10.6028/NIST.AI.600-1.</p>
+
+<p>OWASP. <strong>LLM01:2025 Prompt injection</strong>. OWASP Gen AI Security Project, 2025. Disponível em: https://genai.owasp.org/llmrisk/llm01-prompt-injection/. Acesso em: 1 dez. 2026.</p>
+
+<p>PEREZ, Fábio; RIBEIRO, Ian. <strong>Ignore previous prompt</strong>: attack techniques for language models. [<em>S. l.</em>]: arXiv, 2022. arXiv:2211.09527. Disponível em: https://arxiv.org/abs/2211.09527. Acesso em: 1 dez. 2026.</p>
+
+<p>SOMMERVILLE, Ian. <strong>Engenharia de software</strong>. 10. ed. São Paulo: Pearson Education do Brasil, 2018.</p>
+
+<p>VAISHAMPAYAN, Swanand <em>et al</em>. Human and LLM-based resume matching: an observational study. In: <strong>Findings of the Association for Computational Linguistics: NAACL 2025</strong>. Albuquerque: Association for Computational Linguistics, 2025. p. 4823-4838. DOI: 10.18653/v1/2025.findings-naacl.270.</p>
+
+<p>WILSON, Kyra; CALISKAN, Aylin. Gender, race, and intersectional bias in resume screening via language model retrieval. <strong>Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society</strong>, v. 7, n. 1, p. 1578-1590, 2024. DOI: 10.1609/aies.v7i1.31748.</p>
+
+<p>WORKABLE. <strong>AI-powered recruiting</strong>: meet Workable Agent. [2026a]. Disponível em: https://www.workable.com/workable-ai. Acesso em: 1 dez. 2026.</p>
+
+<p>WORKABLE. <strong>Using the Workable Agent</strong>. Help Center. [2026b]. Disponível em: https://help.workable.com/hc/en-us/articles/38381544828695-Using-the-Workable-Agent. Acesso em: 1 dez. 2026.</p>
+</div>
+
+</main>
+</body>
+</html>

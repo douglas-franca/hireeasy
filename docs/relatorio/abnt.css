@@ -1,0 +1,346 @@
+/*
+ * Folha de estilo do relatório final, conforme a ABNT NBR 14724:2024.
+ *
+ * - A4; margens: superior e esquerda 3 cm, inferior e direita 2 cm.
+ * - Times New Roman 12; espaçamento 1,5 no corpo; parágrafo com recuo de 1,25 cm.
+ * - Páginas pré-textuais contam, mas não mostram número. A numeração aparece no
+ *   canto superior direito, a 2 cm da borda, a partir da primeira página textual.
+ */
+
+@page {
+  size: A4;
+  margin: 3cm 2cm 2cm 3cm;
+}
+
+/* Capa, folha de rosto, resumo e sumário: contadas, sem número. */
+@page pre {
+  margin: 3cm 2cm 2cm 3cm;
+}
+
+/* Parte textual e referências: número no canto superior direito. */
+@page texto {
+  margin: 3cm 2cm 2cm 3cm;
+
+  @top-right {
+    content: counter(page);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    text-align: right;
+    vertical-align: top;
+    padding-top: 2cm;
+  }
+}
+
+html {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+  color: #000;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+  text-align: justify;
+}
+
+p {
+  margin: 0;
+  text-indent: 1.25cm;
+}
+
+p.sem-recuo {
+  text-indent: 0;
+}
+
+/* ---------- Elementos pré-textuais ---------- */
+
+.pre {
+  page: pre;
+  break-after: page;
+}
+
+.titulo-pre {
+  margin: 0 0 18pt;
+  text-indent: 0;
+  text-align: center;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.capa,
+.rosto {
+  height: 24.4cm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.capa p,
+.rosto p {
+  text-indent: 0;
+  text-align: center;
+}
+
+.capa .titulo,
+.rosto .titulo {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.capa .subtitulo {
+  margin-top: 12pt;
+}
+
+.rosto .natureza {
+  margin-left: 8cm;
+  font-size: 10pt;
+  line-height: 1.15;
+  text-align: justify;
+}
+
+.rosto .natureza p {
+  text-align: justify;
+}
+
+.resumo p {
+  line-height: 1.15;
+  text-indent: 0;
+}
+
+.resumo .palavras-chave {
+  margin-top: 12pt;
+}
+
+/* Sumário */
+
+.toc-linha {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 5pt;
+  line-height: 1.25;
+  text-indent: 0;
+  text-align: left;
+}
+
+.toc-linha .rotulo {
+  flex: none;
+  display: flex;
+}
+
+.toc-linha .num {
+  flex: none;
+  width: 1.1cm;
+}
+
+.toc-linha .pontos {
+  flex: 1;
+  margin: 0 4pt;
+  border-bottom: 1px dotted #000;
+  position: relative;
+  top: -2pt;
+}
+
+.toc-linha .pg {
+  flex: none;
+  width: 0.9cm;
+  text-align: right;
+}
+
+.toc-linha.n1 {
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-top: 6pt;
+}
+
+.toc-linha.n2 {
+  padding-left: 0.6cm;
+}
+
+.toc-linha.n2 .num {
+  width: 1.3cm;
+}
+
+.toc-linha.n3 {
+  padding-left: 1.4cm;
+}
+
+.toc-linha.n3 .num {
+  width: 1.6cm;
+}
+
+/* ---------- Parte textual ---------- */
+
+.texto {
+  page: texto;
+}
+
+h1.sec,
+h2.sec,
+h3.sec {
+  margin: 18pt 0;
+  text-align: left;
+  text-indent: 0;
+  break-after: avoid;
+  font-size: 12pt;
+}
+
+h1.sec {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+h1.sec.sem-numero {
+  text-align: center;
+}
+
+h2.sec {
+  font-weight: bold;
+}
+
+h3.sec {
+  font-weight: normal;
+  font-style: italic;
+}
+
+h1.sec.nova-pagina {
+  break-before: page;
+  margin-top: 0;
+}
+
+/* Alíneas (NBR 6024): a), b), c) */
+
+ol.alineas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: alinea;
+}
+
+ol.alineas li {
+  counter-increment: alinea;
+  margin-left: 1.9cm;
+  text-indent: -0.65cm;
+}
+
+ol.alineas li::before {
+  content: counter(alinea, lower-alpha) ")";
+  display: inline-block;
+  width: 0.65cm;
+  text-indent: 0;
+}
+
+/* Equação */
+
+p.equacao {
+  display: flex;
+  justify-content: space-between;
+  margin: 12pt 0;
+  text-indent: 0;
+}
+
+/* ---------- Ilustrações, tabelas e quadros ---------- */
+
+.ilustracao {
+  margin: 12pt 0;
+  break-inside: avoid;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.ilustracao .legenda,
+.ilustracao .fonte {
+  margin: 0;
+  text-indent: 0;
+  text-align: center;
+  font-size: 10pt;
+}
+
+.ilustracao .legenda {
+  margin-bottom: 6pt;
+}
+
+.ilustracao .fonte {
+  margin-top: 6pt;
+}
+
+.ilustracao .nota {
+  margin: 2pt 0 0;
+  text-indent: 0;
+  text-align: left;
+  font-size: 10pt;
+}
+
+.ilustracao svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+table.tabela,
+table.quadro {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  line-height: 1.2;
+  text-align: left;
+}
+
+table.tabela th,
+table.tabela td,
+table.quadro th,
+table.quadro td {
+  padding: 3pt 6pt;
+  vertical-align: top;
+  text-indent: 0;
+}
+
+table.tabela thead tr {
+  border-top: 1.5pt solid #000;
+  border-bottom: 0.75pt solid #000;
+}
+
+table.tabela tbody tr:last-child {
+  border-bottom: 1.5pt solid #000;
+}
+
+table.tabela td.n,
+table.tabela th.n {
+  text-align: center;
+}
+
+table.tabela tr.total td {
+  font-weight: bold;
+  border-top: 0.75pt solid #000;
+}
+
+table.quadro,
+table.quadro th,
+table.quadro td {
+  border: 0.75pt solid #000;
+}
+
+table.quadro th,
+table.quadro td {
+  padding: 2pt 6pt;
+}
+
+table.quadro th {
+  text-align: center;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+/* ---------- Referências ---------- */
+
+.referencias p {
+  margin-bottom: 14pt;
+  text-indent: 0;
+  text-align: left;
+  line-height: 1.15;
+  word-break: break-word;
+}
