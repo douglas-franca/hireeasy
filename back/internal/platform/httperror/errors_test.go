@@ -26,3 +26,22 @@ func TestMiddlewareWritesKeyedErrorContract(t *testing.T) {
 		t.Fatalf("got %s", response.Body.String())
 	}
 }
+
+func TestStatusForMapsEveryCategory(t *testing.T) {
+	tests := map[apperror.Category]int{
+		apperror.CategoryValidation:      http.StatusBadRequest,
+		apperror.CategoryUnauthenticated: http.StatusUnauthorized,
+		apperror.CategoryForbidden:       http.StatusForbidden,
+		apperror.CategoryNotFound:        http.StatusNotFound,
+		apperror.CategoryConflict:        http.StatusConflict,
+		apperror.CategoryRateLimited:     http.StatusTooManyRequests,
+		apperror.CategoryUnavailable:     http.StatusServiceUnavailable,
+		apperror.CategoryInternal:        http.StatusInternalServerError,
+	}
+
+	for category, expected := range tests {
+		if got := statusFor(category); got != expected {
+			t.Errorf("%s: expected %d, got %d", category, expected, got)
+		}
+	}
+}

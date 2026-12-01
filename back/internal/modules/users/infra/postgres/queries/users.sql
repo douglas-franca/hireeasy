@@ -1,15 +1,13 @@
--- name: CreateUser :exec
+-- name: CreateUser :one
 INSERT INTO users (
-  id,
   name,
   email,
   password_hash
 ) VALUES (
-  sqlc.arg(id),
   sqlc.arg(name),
   sqlc.arg(email),
   sqlc.arg(password_hash)
-);
+) RETURNING id, name, email, email_verified;
 
 -- name: FindUserByEmail :one
 SELECT * FROM users WHERE email = $1 LIMIT 1;

@@ -14,7 +14,7 @@ type healthResponse struct {
 func NewRouter() *gin.Engine {
 	r := gin.New()
 
-	r.Use(gin.Logger(), httperror.Recovery(), httperror.Middleware())
+	r.Use(gin.Logger(), httperror.Recovery(), httperror.Middleware(), cors())
 	r.NoRoute(func(c *gin.Context) {
 		httperror.Abort(c, httperrorNotFound())
 	})

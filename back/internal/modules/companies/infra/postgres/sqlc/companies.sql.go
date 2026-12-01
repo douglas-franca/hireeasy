@@ -8,7 +8,7 @@ package companiessqlc
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/google/uuid"
 )
 
 const createCompanyForVerifiedUser = `-- name: CreateCompanyForVerifiedUser :one
@@ -27,14 +27,14 @@ SELECT id, name, 'owner'::text AS role FROM new_company
 `
 
 type CreateCompanyForVerifiedUserParams struct {
-	Name   string      `json:"name"`
-	UserID pgtype.UUID `json:"user_id"`
+	Name   string    `json:"name"`
+	UserID uuid.UUID `json:"user_id"`
 }
 
 type CreateCompanyForVerifiedUserRow struct {
-	ID   pgtype.UUID `json:"id"`
-	Name string      `json:"name"`
-	Role string      `json:"role"`
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+	Role string    `json:"role"`
 }
 
 func (q *Queries) CreateCompanyForVerifiedUser(ctx context.Context, arg CreateCompanyForVerifiedUserParams) (CreateCompanyForVerifiedUserRow, error) {
@@ -52,14 +52,14 @@ WHERE c.id = $1 AND uc.user_id = $2
 `
 
 type FindCompanyForUserParams struct {
-	ID     pgtype.UUID `json:"id"`
-	UserID pgtype.UUID `json:"user_id"`
+	ID     uuid.UUID `json:"id"`
+	UserID uuid.UUID `json:"user_id"`
 }
 
 type FindCompanyForUserRow struct {
-	ID   pgtype.UUID `json:"id"`
-	Name string      `json:"name"`
-	Role string      `json:"role"`
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+	Role string    `json:"role"`
 }
 
 func (q *Queries) FindCompanyForUser(ctx context.Context, arg FindCompanyForUserParams) (FindCompanyForUserRow, error) {
@@ -78,12 +78,12 @@ ORDER BY c.created_at DESC
 `
 
 type ListCompaniesByUserRow struct {
-	ID   pgtype.UUID `json:"id"`
-	Name string      `json:"name"`
-	Role string      `json:"role"`
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+	Role string    `json:"role"`
 }
 
-func (q *Queries) ListCompaniesByUser(ctx context.Context, userID pgtype.UUID) ([]ListCompaniesByUserRow, error) {
+func (q *Queries) ListCompaniesByUser(ctx context.Context, userID uuid.UUID) ([]ListCompaniesByUserRow, error) {
 	rows, err := q.db.Query(ctx, listCompaniesByUser, userID)
 	if err != nil {
 		return nil, err

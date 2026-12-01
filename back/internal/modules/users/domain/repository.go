@@ -8,7 +8,7 @@ import (
 )
 
 type Creator interface {
-	Create(context.Context, *User) error
+	Create(context.Context, *User) (*User, error)
 }
 type ByEmailFinder interface {
 	FindByEmail(context.Context, string) (*User, error)

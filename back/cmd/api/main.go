@@ -6,9 +6,12 @@ import (
 	"os"
 
 	"github.com/douglas-franca/hireeasy/internal/app/bootstrap"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	_ = godotenv.Load()
+
 	app, err := bootstrap.NewApp(context.Background())
 	if err != nil {
 		log.Fatal(err)

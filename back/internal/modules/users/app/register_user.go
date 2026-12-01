@@ -28,10 +28,17 @@ func (u *RegisterUser) Execute(ctx context.Context, input RegisterUserInput) err
 		return err
 	}
 
-	user := domain.NewUser(domain.NewUserParams{Name: input.Name, Email: input.Email, PasswordHash: hash})
-	if err := u.creator.Create(ctx, user); err != nil {
+	params := domain.NewUserParams{
+		Name:         input.Name,
+		Email:        input.Email,
+		PasswordHash: hash,
+	}
+
+	user := domain.NewUser(params)
+	createdUser, err := u.creator.Create(ctx, user)
+	if err != nil {
 		return err
 	}
 
-	return u.issuer.Issue(ctx, user)
+	return u.issuer.Issue(ctx, createdUser.ID, createdUser.Email)
 }

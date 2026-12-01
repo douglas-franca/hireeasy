@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/douglas-franca/hireeasy/internal/modules/users/domain"
+	"github.com/google/uuid"
 )
 
 type VerificationTokenIssuer struct {
@@ -20,17 +21,21 @@ func NewVerificationTokenIssuer(repository domain.VerificationTokenStore, sender
 	return &VerificationTokenIssuer{repository: repository, sender: sender, ttl: ttl}
 }
 
-func (i *VerificationTokenIssuer) Issue(ctx context.Context, user *domain.User) error {
+func (i *VerificationTokenIssuer) Issue(
+	ctx context.Context,
+	userID uuid.UUID,
+	email string,
+) error {
 	token, err := newVerificationToken()
 	if err != nil {
 		return err
 	}
 
-	if err := i.repository.SetVerificationToken(ctx, user.ID, hashVerificationToken(token), time.Now().Add(i.ttl)); err != nil {
+	if err := i.repository.SetVerificationToken(ctx, userID, hashVerificationToken(token), time.Now().Add(i.ttl)); err != nil {
 		return err
 	}
 
-	return i.sender.SendVerification(ctx, user.Email, token)
+	return i.sender.SendVerification(ctx, email, token)
 }
 
 func newVerificationToken() (string, error) {

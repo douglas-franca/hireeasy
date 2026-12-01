@@ -8,7 +8,6 @@ import (
 	companiessqlc "github.com/douglas-franca/hireeasy/internal/modules/companies/infra/postgres/sqlc"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Repository struct{ queries *companiessqlc.Queries }
@@ -18,7 +17,12 @@ func NewRepository(db companiessqlc.DBTX) *Repository {
 }
 
 func (r *Repository) CreateForVerifiedUser(ctx context.Context, userID uuid.UUID, name string) (*domain.Company, error) {
-	row, err := r.queries.CreateCompanyForVerifiedUser(ctx, companiessqlc.CreateCompanyForVerifiedUserParams{Name: name, UserID: uuidValue(userID)})
+	params := companiessqlc.CreateCompanyForVerifiedUserParams{
+		Name:   name,
+		UserID: userID,
+	}
+
+	row, err := r.queries.CreateCompanyForVerifiedUser(ctx, params)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrEmailNotVerified
 	}
@@ -29,7 +33,7 @@ func (r *Repository) CreateForVerifiedUser(ctx context.Context, userID uuid.UUID
 }
 
 func (r *Repository) ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.Company, error) {
-	rows, err := r.queries.ListCompaniesByUser(ctx, uuidValue(userID))
+	rows, err := r.queries.ListCompaniesByUser(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +45,12 @@ func (r *Repository) ListByUser(ctx context.Context, userID uuid.UUID) ([]domain
 }
 
 func (r *Repository) FindForUser(ctx context.Context, companyID, userID uuid.UUID) (*domain.Company, error) {
-	row, err := r.queries.FindCompanyForUser(ctx, companiessqlc.FindCompanyForUserParams{ID: uuidValue(companyID), UserID: uuidValue(userID)})
+	params := companiessqlc.FindCompanyForUserParams{
+		ID:     companyID,
+		UserID: userID,
+	}
+
+	row, err := r.queries.FindCompanyForUser(ctx, params)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrCompanyNotFound
 	}
@@ -51,5 +60,3 @@ func (r *Repository) FindForUser(ctx context.Context, companyID, userID uuid.UUI
 	company := companyFromFindRow(row)
 	return &company, nil
 }
-
-func uuidValue(id uuid.UUID) pgtype.UUID { return pgtype.UUID{Bytes: id, Valid: true} }

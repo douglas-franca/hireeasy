@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+
 	"github.com/douglas-franca/hireeasy/internal/modules/companies/domain"
 	"github.com/google/uuid"
 )

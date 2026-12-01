@@ -73,6 +73,10 @@ func statusFor(category apperror.Category) int {
 		return http.StatusNotFound
 	case apperror.CategoryConflict:
 		return http.StatusConflict
+	case apperror.CategoryRateLimited:
+		return http.StatusTooManyRequests
+	case apperror.CategoryUnavailable:
+		return http.StatusServiceUnavailable
 	default:
 		return http.StatusInternalServerError
 	}

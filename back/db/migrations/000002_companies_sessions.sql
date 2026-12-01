@@ -1,3 +1,4 @@
+-- +goose Up
 CREATE TABLE companies (
   id UUID PRIMARY KEY DEFAULT uuidv7(),
   name VARCHAR(255) NOT NULL,
@@ -25,3 +26,8 @@ CREATE TABLE sessions (
 
 CREATE INDEX sessions_token_hash_idx ON sessions(token_hash);
 CREATE INDEX sessions_user_id_idx ON sessions(user_id);
+
+-- +goose Down
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS user_companies;
+DROP TABLE IF EXISTS companies;

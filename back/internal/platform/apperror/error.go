@@ -10,6 +10,8 @@ const (
 	CategoryForbidden       Category = "forbidden"
 	CategoryNotFound        Category = "not_found"
 	CategoryConflict        Category = "conflict"
+	CategoryRateLimited     Category = "rate_limited"
+	CategoryUnavailable     Category = "unavailable"
 	CategoryInternal        Category = "internal"
 )
 
@@ -23,6 +25,16 @@ const (
 	CodeEmailAlreadyExists       = "EMAIL_ALREADY_EXISTS"
 	CodeCompanyNotFound          = "COMPANY_NOT_FOUND"
 	CodeUserOwnsCompany          = "USER_OWNS_COMPANY"
+	CodeJobNotFound              = "JOB_NOT_FOUND"
+	CodeJobNotDraft              = "JOB_NOT_DRAFT"
+	CodeJobCriteriaRequired      = "JOB_CRITERIA_REQUIRED"
+	CodeApplicationAlreadyExists = "APPLICATION_ALREADY_EXISTS"
+	CodeApplicationNotFound      = "APPLICATION_NOT_FOUND"
+	CodeInvalidResume            = "INVALID_RESUME"
+	CodeJobNotPublished          = "JOB_NOT_PUBLISHED"
+	CodeEvaluationInProgress     = "EVALUATION_IN_PROGRESS"
+	CodeAIRateLimited            = "AI_RATE_LIMITED"
+	CodeAIUnavailable            = "AI_UNAVAILABLE"
 )
 
 type Error struct {

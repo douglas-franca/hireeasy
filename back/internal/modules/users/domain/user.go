@@ -1,8 +1,6 @@
 package domain
 
-import (
-	"github.com/google/uuid"
-)
+import "github.com/google/uuid"
 
 type NewUserParams struct {
 	Name         string
@@ -20,7 +18,6 @@ type User struct {
 
 func NewUser(params NewUserParams) *User {
 	return &User{
-		ID:            uuid.Must(uuid.NewV7()),
 		Name:          params.Name,
 		Email:         params.Email,
 		PasswordHash:  params.PasswordHash,

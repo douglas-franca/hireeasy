@@ -10,6 +10,9 @@ import (
 	companiesapp "github.com/douglas-franca/hireeasy/internal/modules/companies/app"
 	companiespostgres "github.com/douglas-franca/hireeasy/internal/modules/companies/infra/postgres"
 	companieshttp "github.com/douglas-franca/hireeasy/internal/modules/companies/transport/http"
+	jobsapp "github.com/douglas-franca/hireeasy/internal/modules/jobs/app"
+	jobspostgres "github.com/douglas-franca/hireeasy/internal/modules/jobs/infra/postgres"
+	jobshttp "github.com/douglas-franca/hireeasy/internal/modules/jobs/transport/http"
 	sessionsapp "github.com/douglas-franca/hireeasy/internal/modules/sessions/app"
 	sessionspostgres "github.com/douglas-franca/hireeasy/internal/modules/sessions/infra/postgres"
 	sessionshttp "github.com/douglas-franca/hireeasy/internal/modules/sessions/transport/http"
@@ -57,10 +60,42 @@ func NewApp(ctx context.Context) (*App, error) {
 	companyRepo := companiespostgres.NewRepository(db)
 	companyHandler := companieshttp.NewHandler(companiesapp.NewCreateCompany(companyRepo), companiesapp.NewListCompanies(companyRepo), companiesapp.NewGetCompany(companyRepo))
 
+	jobRepo := jobspostgres.NewRepository(db)
+	access := companyAccess{getCompany: companiesapp.NewGetCompany(companyRepo)}
+
+	extractor, evaluator, drafter, err := newAIProviders()
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	// Evaluations interrupted by a restart would stay "evaluating" forever.
+	if err := jobRepo.ResetStaleEvaluations(ctx); err != nil {
+		db.Close()
+		return nil, err
+	}
+	evaluationRunner := jobsapp.NewEvaluationRunner(jobRepo, extractor, evaluator, evaluationConcurrency())
+
+	jobHandler := jobshttp.NewHandler(jobshttp.HandlerDeps{
+		Create:               jobsapp.NewCreateJob(access, jobRepo),
+		List:                 jobsapp.NewListJobs(access, jobRepo),
+		Get:                  jobsapp.NewGetJob(access, jobRepo),
+		Publish:              jobsapp.NewPublishJob(access, jobRepo),
+		AddCriterion:         jobsapp.NewAddJobCriterion(access, jobRepo),
+		GetPublic:            jobsapp.NewGetPublicJob(jobRepo),
+		Apply:                jobsapp.NewApplyToJob(jobRepo),
+		ListApplications:     jobsapp.NewListApplications(access, jobRepo),
+		GetApplication:       jobsapp.NewGetApplication(access, jobRepo),
+		GetApplicationFile:   jobsapp.NewGetApplicationResume(access, jobRepo),
+		EvaluateApplications: jobsapp.NewEvaluateApplications(access, jobRepo, evaluationRunner),
+		EvaluateApplication:  jobsapp.NewEvaluateApplication(access, jobRepo, evaluationRunner),
+		SuggestJob:           jobsapp.NewSuggestJob(access, drafter),
+	})
+
 	usershttp.RegisterRoutes(api, userHandler, auth)
 	api.POST("/sessions", sessionHandler.Create)
 	api.DELETE("/sessions/current", sessionHandler.Delete)
 	companieshttp.RegisterRoutes(api, companyHandler, auth)
+	jobshttp.RegisterRoutes(api, jobHandler, auth)
 
 	return &App{
 		Router: router,

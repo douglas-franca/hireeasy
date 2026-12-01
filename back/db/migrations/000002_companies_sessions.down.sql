@@ -1,3 +1,0 @@
-DROP TABLE IF EXISTS sessions;
-DROP TABLE IF EXISTS user_companies;
-DROP TABLE IF EXISTS companies;

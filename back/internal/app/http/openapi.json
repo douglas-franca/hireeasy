@@ -9,7 +9,19 @@
     "/api/v1/sessions": {"post": {"summary": "Create session"}},
     "/api/v1/sessions/current": {"delete": {"summary": "Delete current session"}},
     "/api/v1/companies": {"post": {"summary": "Create company"}, "get": {"summary": "List my companies"}},
-    "/api/v1/companies/{companyID}": {"get": {"summary": "Get company", "parameters": [{"name":"companyID", "in":"path", "required":true, "schema":{"type":"string", "format":"uuid"}}]}}
+    "/api/v1/companies/{companyID}": {"get": {"summary": "Get company", "parameters": [{"name":"companyID", "in":"path", "required":true, "schema":{"type":"string", "format":"uuid"}}]}},
+    "/api/v1/companies/{companyID}/jobs": {"post": {"summary": "Create job (draft)"}, "get": {"summary": "List company jobs"}},
+    "/api/v1/companies/{companyID}/jobs/suggest": {"post": {"summary": "Draft a job and its criteria from a free-text briefing with AI (nothing is saved; the response uses the create job and add criterion field names, plus assumptions and warnings)"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}": {"get": {"summary": "Get job with criteria"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/criteria": {"post": {"summary": "Add criterion to a draft job"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/publish": {"post": {"summary": "Publish job (requires at least one criterion)"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/applications": {"get": {"summary": "List job applications in ranking order, with their AI evaluation status and score"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/applications/evaluate": {"post": {"summary": "Evaluate pending and failed applications with AI in background (202, returns how many were queued); reuses stored resume profiles"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/applications/{applicationID}": {"get": {"summary": "Get an application with its evaluation: score, summary, per-criterion rating, evidence and cited resume entries, and the resume profile"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/applications/{applicationID}/evaluate": {"post": {"summary": "Evaluate or re-evaluate one application with AI in background (202); reads the resume again"}},
+    "/api/v1/companies/{companyID}/jobs/{jobID}/applications/{applicationID}/resume": {"get": {"summary": "Download application resume (PDF)"}},
+    "/api/v1/jobs/{jobID}": {"get": {"summary": "Get published job (public)"}},
+    "/api/v1/jobs/{jobID}/applications": {"post": {"summary": "Apply to a published job (public, multipart/form-data: name, email, phone, resume PDF up to 5 MB)"}}
   },
   "components": {
     "securitySchemes": {"sessionCookie": {"type":"apiKey", "in":"cookie", "name":"hireeasy_session"}},

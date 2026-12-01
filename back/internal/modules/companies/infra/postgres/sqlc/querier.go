@@ -7,13 +7,13 @@ package companiessqlc
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/google/uuid"
 )
 
 type Querier interface {
 	CreateCompanyForVerifiedUser(ctx context.Context, arg CreateCompanyForVerifiedUserParams) (CreateCompanyForVerifiedUserRow, error)
 	FindCompanyForUser(ctx context.Context, arg FindCompanyForUserParams) (FindCompanyForUserRow, error)
-	ListCompaniesByUser(ctx context.Context, userID pgtype.UUID) ([]ListCompaniesByUserRow, error)
+	ListCompaniesByUser(ctx context.Context, userID uuid.UUID) ([]ListCompaniesByUserRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

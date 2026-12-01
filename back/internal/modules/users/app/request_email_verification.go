@@ -26,5 +26,5 @@ func (u *RequestEmailVerification) Execute(ctx context.Context, userID uuid.UUID
 		return nil
 	}
 
-	return u.issuer.Issue(ctx, user)
+	return u.issuer.Issue(ctx, user.ID, user.Email)
 }

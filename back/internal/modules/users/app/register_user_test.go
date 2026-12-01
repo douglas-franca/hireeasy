@@ -14,9 +14,15 @@ type registrationRepository struct {
 	tokenHash string
 }
 
-func (r *registrationRepository) Create(_ context.Context, user *domain.User) error {
+func (r *registrationRepository) Create(_ context.Context, user *domain.User) (*domain.User, error) {
 	r.user = user
-	return nil
+
+	return &domain.User{
+		ID:            uuid.New(),
+		Name:          user.Name,
+		Email:         user.Email,
+		EmailVerified: false,
+	}, nil
 }
 
 func (r *registrationRepository) FindByID(context.Context, uuid.UUID) (*domain.User, error) {

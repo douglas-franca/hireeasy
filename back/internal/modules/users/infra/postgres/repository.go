@@ -22,20 +22,30 @@ func NewRepository(db usersqlc.DBTX) *Repository {
 	}
 }
 
-func (r *Repository) Create(ctx context.Context, user *domain.User) error {
+func (r *Repository) Create(
+	ctx context.Context,
+	user *domain.User,
+) (*domain.User, error) {
 	params := usersqlc.CreateUserParams{
-		ID:           uuidValue(user.ID),
 		Name:         user.Name,
 		Email:        user.Email,
 		PasswordHash: user.PasswordHash,
 	}
 
-	err := r.queries.CreateUser(ctx, params)
+	row, err := r.queries.CreateUser(ctx, params)
 	if isEmailAlreadyExists(err) {
-		return domain.ErrEmailAlreadyExists
+		return nil, domain.ErrEmailAlreadyExists
+	}
+	if err != nil {
+		return nil, err
 	}
 
-	return err
+	return &domain.User{
+		ID:            row.ID,
+		Name:          row.Name,
+		Email:         row.Email,
+		EmailVerified: row.EmailVerified,
+	}, nil
 }
 
 func (r *Repository) FindByEmail(
@@ -54,7 +64,7 @@ func (r *Repository) FindByID(
 	ctx context.Context,
 	id uuid.UUID,
 ) (*domain.User, error) {
-	user, err := r.queries.FindUserByID(ctx, uuidValue(id))
+	user, err := r.queries.FindUserByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +78,7 @@ func (r *Repository) UpdateName(
 	name string,
 ) error {
 	params := usersqlc.UpdateUserNameParams{
-		ID:   uuidValue(id),
+		ID:   id,
 		Name: name,
 	}
 
@@ -78,7 +88,7 @@ func (r *Repository) UpdateName(
 }
 
 func (r *Repository) Delete(ctx context.Context, id uuid.UUID) error {
-	_, err := r.queries.DeleteUser(ctx, uuidValue(id))
+	_, err := r.queries.DeleteUser(ctx, id)
 
 	return err
 }
@@ -87,7 +97,7 @@ func (r *Repository) HasOwnedCompanies(
 	ctx context.Context,
 	id uuid.UUID,
 ) (bool, error) {
-	return r.queries.HasOwnedCompanies(ctx, uuidValue(id))
+	return r.queries.HasOwnedCompanies(ctx, id)
 }
 
 func (r *Repository) SetVerificationToken(
@@ -97,7 +107,7 @@ func (r *Repository) SetVerificationToken(
 	expiresAt time.Time,
 ) error {
 	params := usersqlc.SetEmailVerificationTokenParams{
-		ID: uuidValue(id),
+		ID: id,
 		EmailVerificationTokenHash: pgtype.Text{
 			String: hash,
 			Valid:  true,
@@ -131,11 +141,4 @@ func (r *Repository) VerifyEmail(
 	}
 
 	return toDomainUser(&user), nil
-}
-
-func uuidValue(id uuid.UUID) pgtype.UUID {
-	return pgtype.UUID{
-		Bytes: id,
-		Valid: true,
-	}
 }

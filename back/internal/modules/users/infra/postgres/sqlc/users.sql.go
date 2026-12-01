@@ -8,45 +8,52 @@ package usersqlc
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const createUser = `-- name: CreateUser :exec
+const createUser = `-- name: CreateUser :one
 INSERT INTO users (
-  id,
   name,
   email,
   password_hash
 ) VALUES (
   $1,
   $2,
-  $3,
-  $4
-)
+  $3
+) RETURNING id, name, email, email_verified
 `
 
 type CreateUserParams struct {
-	ID           pgtype.UUID `json:"id"`
-	Name         string      `json:"name"`
-	Email        string      `json:"email"`
-	PasswordHash string      `json:"password_hash"`
+	Name         string `json:"name"`
+	Email        string `json:"email"`
+	PasswordHash string `json:"password_hash"`
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) error {
-	_, err := q.db.Exec(ctx, createUser,
-		arg.ID,
-		arg.Name,
-		arg.Email,
-		arg.PasswordHash,
+type CreateUserRow struct {
+	ID            uuid.UUID `json:"id"`
+	Name          string    `json:"name"`
+	Email         string    `json:"email"`
+	EmailVerified bool      `json:"email_verified"`
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
+	row := q.db.QueryRow(ctx, createUser, arg.Name, arg.Email, arg.PasswordHash)
+	var i CreateUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.EmailVerified,
 	)
-	return err
+	return i, err
 }
 
 const deleteUser = `-- name: DeleteUser :execrows
 DELETE FROM users WHERE id = $1
 `
 
-func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) (int64, error) {
+func (q *Queries) DeleteUser(ctx context.Context, id uuid.UUID) (int64, error) {
 	result, err := q.db.Exec(ctx, deleteUser, id)
 	if err != nil {
 		return 0, err
@@ -84,7 +91,7 @@ const findUserByID = `-- name: FindUserByID :one
 SELECT id, name, email, password_hash, email_verification_token_hash, email_verification_expires_at, email_verification_sent_at, email_verified, email_verified_at, password_reset_token_hash, password_reset_expires_at, password_reset_sent_at, created_at, updated_at FROM users WHERE id = $1 LIMIT 1
 `
 
-func (q *Queries) FindUserByID(ctx context.Context, id pgtype.UUID) (User, error) {
+func (q *Queries) FindUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 	row := q.db.QueryRow(ctx, findUserByID, id)
 	var i User
 	err := row.Scan(
@@ -110,7 +117,7 @@ const hasOwnedCompanies = `-- name: HasOwnedCompanies :one
 SELECT EXISTS (SELECT 1 FROM user_companies WHERE user_id = $1 AND role = 'owner')
 `
 
-func (q *Queries) HasOwnedCompanies(ctx context.Context, userID pgtype.UUID) (bool, error) {
+func (q *Queries) HasOwnedCompanies(ctx context.Context, userID uuid.UUID) (bool, error) {
 	row := q.db.QueryRow(ctx, hasOwnedCompanies, userID)
 	var exists bool
 	err := row.Scan(&exists)
@@ -126,7 +133,7 @@ WHERE id = $1
 `
 
 type SetEmailVerificationTokenParams struct {
-	ID                         pgtype.UUID        `json:"id"`
+	ID                         uuid.UUID          `json:"id"`
 	EmailVerificationTokenHash pgtype.Text        `json:"email_verification_token_hash"`
 	EmailVerificationExpiresAt pgtype.Timestamptz `json:"email_verification_expires_at"`
 }
@@ -144,8 +151,8 @@ UPDATE users SET name = $2, updated_at = now() WHERE id = $1
 `
 
 type UpdateUserNameParams struct {
-	ID   pgtype.UUID `json:"id"`
-	Name string      `json:"name"`
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
 }
 
 func (q *Queries) UpdateUserName(ctx context.Context, arg UpdateUserNameParams) (int64, error) {
